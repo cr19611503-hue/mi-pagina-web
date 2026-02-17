@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M&R Asociados - Estudio Jurídico Integral</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- FullCalendar (para sistema de turnos) -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+    <!-- Flatpickr (para selector de horarios) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary: #1e2b3a;
+            --gold: #c9a14b;
+            --light-gold: #e5d4b3;
+            --gray: #f5f5f5;
+            --dark: #333;
+        }
+
+        body {
+            background-color: #fff;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Utilidades */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            background-color: var(--gold);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(201, 161, 75, 0.3);
+        }
+
+        .btn:hover {
+            background-color: #b38f3d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(201, 161, 75, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: var(--gold);
+            color: white;
+        }
+
+        .btn-emergency {
+            background-color: #dc3545;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .btn-emergency:hover {
+            background-color: #bb2d3b;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h3 {
+            font-size: 36px;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+            padding-bottom: 15px;
+        }
+
+        .section-title h3:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--gold);
+        }
+
+        /* Barra superior */
+        .top-bar {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 0;
+            font-size: 14px;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .top-bar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .contact-info i, .contact-info span {
+            margin-right: 15px;
+        }
+
+        .contact-info a {
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Header */
+        header {
+            background-color: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 60px;
+            margin-right: 15px;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .logo span {
+            color: var(--gold);
+            font-size: 14px;
+            font-weight: 400;
+            display: block;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+
+        nav ul li a {
+            color: var(--primary);
+            text-decoration: none;
+            padding: 10px 15px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: var(--gold);
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(rgba(30, 43, 58, 0.9), rgba(30, 43, 58, 0.8)), url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover;
+            padding: 80px 0;
+            color: white;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .hero-text h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hero-text p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .hero-image {
+            text-align: center;
+        }
+
+        .hero-image img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Áreas de práctica */
+        .areas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .area-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 1px solid #eee;
+        }
+
+        .area-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(201, 161, 75, 0.1);
+            border-color: var(--gold);
+        }
+
+        .area-card i {
+            font-size: 40px;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .area-card h4 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        /* Abogados */
+        .abogados-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .abogado-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border: 1px solid #eee;
+        }
+
+        .abogado-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .abogado-info {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .abogado-info h4 {
+            font-size: 22px;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .abogado-info p {
+            color: var(--gold);
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .abogado-contacto {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .abogado-contacto a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 20px;
+            transition: color 0.3s;
+        }
+
+        .abogado-contacto a:hover {
+            color: var(--gold);
+        }
+
+        /* Sistema de Turnos */
+        .turnos-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .turnos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .calendar-container {
+            background: var(--gray);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .horarios-container {
+            background: var(--gray);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .horarios-lista {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .hora-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hora-btn:hover {
+            background: var(--gold);
+            color: white;
+            border-color: var(--gold);
+        }
+
+        .hora-btn.seleccionado {
+            background: var(--gold);
+            color: white;
+            border-color: var(--gold);
+        }
+
+        .hora-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Honorarios */
+        .honorarios-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .honorarios-text {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .honorarios-item {
+            margin-bottom: 20px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .honorarios-item:before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+        }
+
+        /* Contacto */
+        .contacto-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .contacto-info {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .contacto-item {
+            display: flex;
+            margin-bottom: 25px;
+        }
+
+        .contacto-item i {
+            font-size: 24px;
+            color: var(--gold);
+            margin-right: 20px;
+            min-width: 30px;
+        }
+
+        .contacto-item strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .mapa-container {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            height: 100%;
+            min-height: 400px;
+        }
+
+        .mapa-container iframe {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 40px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h4 {
+            color: var(--gold);
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .footer-section p, .footer-section a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--gold);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* WhatsApp flotante */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #25d366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 30px;
+            line-height: 60px;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            transition: all 0.3s;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            background-color: #20ba5a;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero-content,
+            .turnos-grid,
+            .honorarios-content,
+            .contacto-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+            }
+
+            nav ul {
+                margin-top: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón WhatsApp flotante -->
+    <a href="https://wa.me/543704580414?text=Hola%21%20Necesito%20asesoramiento%20legal%20urgente" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Barra superior -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="contact-info">
+                <i class="fas fa-phone-alt"></i> <a href="tel:3704580414">3704 580414</a>
+                <i class="fas fa-map-marker-alt"></i> <span>España 66, Torre Incone - Piso 8 Of. 88</span>
+            </div>
+            <div>
+                <i class="fas fa-envelope"></i> <a href="mailto:estudio@myrasociados.com">estudio@myrasociados.com</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e2b3a'/%3E%3Ctext x='10' y='40' fill='%23c9a14b' font-size='24' font-weight='bold'%3EM%26R%3C/text%3E%3Ctext x='15' y='70' fill='white' font-size='16'%3EASOCIADOS%3C/text%3E%3C/svg%3E" alt="Logo M&R Asociados">
+                <div>
+                    <h1>M&R ASOCIADOS</h1>
+                    <span>Estudio Jurídico Integral</span>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#areas">Áreas</a></li>
+                    <li><a href="#abogados">Abogados</a></li>
+                    <li><a href="#turnos">Turnos</a></li>
+                    <li><a href="#honorarios">Honorarios</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <h2>Asesoramiento Legal<br>con Excelencia</h2>
+                <p>M&R Asociados: Profesionales comprometidos con la defensa de tus derechos en Formosa.</p>
+                <div class="hero-buttons">
+                    <a href="#turnos" class="btn"><i class="fas fa-calendar-alt"></i> Reservar Turno</a>
+                    <a href="https://wa.me/543704580414?text=Hola%2C%20necesito%20asesoramiento%20de%20urgencia%20en%20materia%20penal" class="btn btn-emergency" target="_blank"><i class="fas fa-exclamation-triangle"></i> Emergencias Penales</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1589396575653-c09c794ff104?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="M&R Asociados Estudio Jurídico">
+            </div>
+        </div>
+    </section>
+
+    <!-- Áreas de Práctica -->
+    <section id="areas" style="padding: 80px 0; background-color: #f9f9f9;">
+        <div class="container">
+            <div class="section-title">
+                <h3>Áreas de Especialización</h3>
+                <p>Soluciones legales integrales con enfoque personalizado</p>
+            </div>
+            <div class="areas-grid">
+                <div class="area-card"><i class="fas fa-gavel"></i><h4>Derecho Penal</h4><p>Defensa penal estratégica</p></div>
+                <div class="area-card"><i class="fas fa-building"></i><h4>Derecho Administrativo</h4><p>Trámites y recursos</p></div>
+                <div class="area-card"><i class="fas fa-briefcase"></i><h4>Derecho Laboral</h4><p>Trabajadores y empleadores</p></div>
+                <div class="area-card"><i class="fas fa-home"></i><h4>Derecho de Familias</h4><p>Divorcios, alimentos, filiación</p></div>
+                <div class="area-card"><i class="fas fa-file-signature"></i><h4>Sucesiones</h4><p>Herencias y testamentarias</p></div>
+                <div class="area-card"><i class="fas fa-chart-line"></i><h4>Ejecutivos</h4><p>Cobro de deudas</p></div>
+                <div class="area-card"><i class="fas fa-file-contract"></i><h4>Contratos</h4><p>Redacción y revisión</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Abogados -->
+    <section id="abogados" style="padding: 80px 0;">
+        <div class="container">
+            <div class="section-title">
+                <h3>Nuestro Equipo</h3>
+                <p>Profesionales altamente calificados</p>
+            </div>
+            <div class="abogados-grid">
+                <div class="abogado-card">
+                    <div class="abogado-info">
+                        <h4>Héctor Julián Ramos</h4>
+                        <p>Abogado Penalista</p>
+                        <div class="abogado-contacto">
+                            <a href="tel:3704580414"><i class="fas fa-phone"></i></a>
+                            <a href="https://wa.me/543704580414" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                            <a href="mailto:hramos@myrasociados.com"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="abogado-card">
+                    <div class="abogado-info">
+                        <h4>Nicolás Morinigo Cuéllar</h4>
+                        <p>Especialista en Laboral y Familia</p>
+                        <div class="abogado-contacto">
+                            <a href="tel:3705052242"><i class="fas fa-phone"></i></a>
+                            <a href="https://wa.me/543705052242" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                            <a href="mailto:nmorinigo@myrasociados.com"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="abogado-card">
+                    <div class="abogado-info">
+                        <h4>María del Carmen Aquino</h4>
+                        <p>Civil, Comercial y Sucesiones</p>
+                        <div class="abogado-contacto">
+                            <a href="tel:3704837999"><i class="fas fa-phone"></i></a>
+                            <a href="https://wa.me/543704837999" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                            <a href="mailto:maquino@myrasociados.com"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sistema de Turnos -->
+    <section id="turnos" style="padding: 80px 0; background-color: #f9f9f9;">
+        <div class="container">
+            <div class="section-title">
+                <h3>Reserva tu Consulta</h3>
+                <p>Selecciona día y horario disponible</p>
+            </div>
+            <div class="turnos-container">
+                <div class="turnos-grid">
+                    <div class="calendar-container">
+                        <h4 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-calendar"></i> Selecciona una fecha</h4>
+                        <div id="calendar"></div>
+                    </div>
+                    <div class="horarios-container">
+                        <h4 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-clock"></i> Horarios disponibles</h4>
+                        <select id="area-select" style="width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 5px;">
+                            <option value="">Seleccionar área de consulta</option>
+                            <option value="penal">Derecho Penal</option>
+                            <option value="administrativo">Derecho Administrativo</option>
+                            <option value="laboral">Derecho Laboral</option>
+                            <option value="familia">Derecho de Familias</option>
+                            <option value="sucesiones">Sucesiones</option>
+                            <option value="ejecutivo">Ejecutivo</option>
+                            <option value="contratos">Contratos</option>
+                        </select>
+                        <div id="horarios-lista" class="horarios-lista">
+                            <!-- Se llenará con JavaScript -->
+                        </div>
+                        <button class="btn" style="width: 100%; margin-top: 20px;" onclick="confirmarTurno()">Confirmar Turno</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Honorarios / Modalidad -->
+    <section id="honorarios" style="padding: 80px 0;">
+        <div class="container">
+            <div class="section-title">
+                <h3>Honorarios y Modalidad</h3>
+                <p>Transparencia y flexibilidad en nuestros servicios</p>
+            </div>
+            <div class="honorarios-content">
+                <div class="honorarios-text">
+                    <div class="honorarios-item">
+                        <strong>Consulta inicial</strong>
+                        <p>Primera entrevista sin cargo para evaluar tu caso y explicar el proceso legal.</p>
+                    </div>
+                    <div class="honorarios-item">
+                        <strong>Honorarios por caso</strong>
+                        <p>Trabajamos con honorarios fijos o porcentuales según la complejidad del asunto. Siempre acordamos por escrito antes de iniciar.</p>
+                    </div>
+                    <div class="honorarios-item">
+                        <strong>Planes de pago</strong>
+                        <p>Aceptamos tarjetas de crédito, débito y ofrecemos facilidades de pago en cuotas sin interés.</p>
+                    </div>
+                    <div class="honorarios-item">
+                        <strong>Modalidad de trabajo</strong>
+                        <p>Atención presencial en nuestro estudio, virtual por videollamada o mixta. Nos adaptamos a tus necesidades.</p>
+                    </div>
+                    <div class="honorarios-item">
+                        <strong>Presupuesto sin compromiso</strong>
+                        <p>Solicitá un presupuesto detallado antes de tomar cualquier decisión.</p>
+                    </div>
+                </div>
+                <div style="background: var(--gray); padding: 30px; border-radius: 10px;">
+                    <h4 style="color: var(--primary); margin-bottom: 20px;">¿Cómo trabajamos?</h4>
+                    <ol style="padding-left: 20px;">
+                        <li style="margin-bottom: 15px;">📞 Contacto inicial para conocer tu caso</li>
+                        <li style="margin-bottom: 15px;">📋 Entrevista personal para recabar documentación</li>
+                        <li style="margin-bottom: 15px;">⚖️ Análisis y estrategia legal</li>
+                        <li style="margin-bottom: 15px;">📝 Acuerdo de honorarios transparente</li>
+                        <li style="margin-bottom: 15px;">🚀 Inicio de las acciones legales</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto" style="padding: 80px 0; background-color: #f9f9f9;">
+        <div class="container">
+            <div class="section-title">
+                <h3>Contacto y Ubicación</h3>
+                <p>Visitanos en nuestra oficina central</p>
+            </div>
+            <div class="contacto-grid">
+                <div class="contacto-info">
+                    <div class="contacto-item">
+                        <i class="fas fa-map-pin"></i>
+                        <div>
+                            <strong>Dirección exacta:</strong>
+                            <p>España Nro. 66, Torre Incone<br>Piso 8°, Oficina 88<br>Ciudad de Formosa, Provincia de Formosa<br>Código Postal 3600</p>
+                        </div>
+                    </div>
+                    <div class="contacto-item">
+                        <i class="fas fa-phone-alt"></i>
+                        <div>
+                            <strong>Teléfonos:</strong>
+                            <p>Héctor Ramos: <a href="tel:3704580414">3704 580414</a><br>
+                            Nicolás Morinigo: <a href="tel:3705052242">3705 052242</a><br>
+                            María Aquino: <a href="tel:3704837999">3704 837999</a></p>
+                        </div>
+                    </div>
+                    <div class="contacto-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <strong>Horarios de atención:</strong>
+                            <p>Lunes a Viernes: 9:00 a 13:00 / 17:00 a 20:00<br>
+                            Sábados: 9:00 a 12:00 (solo con cita previa)<br>
+                            Emergencias penales: 24/7 vía WhatsApp</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mapa-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3540.184112345678!2d-58.1765432!3d-26.1845678!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjbCsDExJzAyLjQiUyA1OMKwMTAnMzUuMiJX!5e0!3m2!1ses-419!2sar!4v1620000000000!5m2!1ses-419!2sar" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>M&R Asociados</h4>
+                    <p>Estudio Jurídico Integral con más de 15 años de trayectoria en Formosa.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Enlaces rápidos</h4>
+                    <a href="#areas">Áreas de práctica</a>
+                    <a href="#abogados">Nuestro equipo</a>
+                    <a href="#turnos">Turnos online</a>
+                    <a href="#honorarios">Honorarios</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <p><i class="fas fa-phone"></i> 3704 580414</p>
+                    <p><i class="fas fa-envelope"></i> estudio@myrasociados.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> España 66, Torre Incone, Piso 8 Of. 88</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 M&R Asociados - Estudio Jurídico. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Inicializar calendario
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'es',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek'
+                },
+                dateClick: function(info) {
+                    cargarHorarios(info.dateStr);
+                },
+                events: [
+                    // Días con horarios disponibles
+                    { title: 'Disponible', start: '2025-02-17', color: '#28a745' },
+                    { title: 'Disponible', start: '2025-02-18', color: '#28a745' },
+                    { title: 'Disponible', start: '2025-02-19', color: '#28a745' },
+                    { title: 'Disponible', start: '2025-02-20', color: '#28a745' },
+                    { title: 'Disponible', start: '2025-02-21', color: '#28a745' }
+                ]
+            });
+            calendar.render();
+        });
+
+        // Función para cargar horarios según fecha seleccionada
+        function cargarHorarios(fecha) {
+            const horarios = ['09:00', '10:00', '11:00', '12:00', '17:00', '18:00', '19:00'];
+            const lista = document.getElementById('horarios-lista');
+            lista.innerHTML = '';
+            
+            horarios.forEach(hora => {
+                const btn = document.createElement('button');
+                btn.className = 'hora-btn';
+                btn.textContent = hora;
+                btn.onclick = function() {
+                    document.querySelectorAll('.hora-btn').forEach(b => b.classList.remove('seleccionado'));
+                    this.classList.add('seleccionado');
+                };
+                lista.appendChild(btn);
+            });
+        }
+
+        // Función para confirmar turno
+        function confirmarTurno() {
+            const area = document.getElementById('area-select').value;
+            const horaSeleccionada = document.querySelector('.hora-btn.seleccionado');
+            
+            if (!area) {
+                alert('Por favor selecciona un área de consulta');
+                return;
+            }
+            if (!horaSeleccionada) {
+                alert('Por favor selecciona un horario');
+                return;
+            }
+            
+            alert(`Turno solicitado para ${area} a las ${horaSeleccionada.textContent}. Te contactaremos para confirmar.`);
+        }
+
+        // Cargar horarios por defecto
+        window.onload = function() {
+            cargarHorarios(new Date().toISOString().split('T')[0]);
+        };
+    </script>
+</body>
+</html>
